@@ -622,15 +622,17 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
               disabled={false}
             />
             
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <div className="flex items-center gap-4">
-                <span>Words: {getWordCount(content)}</span>
-                <span>Characters: {getCharacterCount(content)}</span>
-                {effectiveDuration > 0 && <span>Duration: {formatDuration(effectiveDuration)}</span>}
-              </div>
-              <div>
+            {/* One wrapping row: stats stay whole, "Last edited" takes its own line
+                below sm and sits at the right on wider screens. */}
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <span className="whitespace-nowrap">Words: {getWordCount(content)}</span>
+              <span className="whitespace-nowrap">Characters: {getCharacterCount(content)}</span>
+              {effectiveDuration > 0 && (
+                <span className="whitespace-nowrap">Duration: {formatDuration(effectiveDuration)}</span>
+              )}
+              <span className="basis-full text-balance sm:basis-auto sm:ml-auto">
                 Last edited: {formatDate(note.lastEdited)}
-              </div>
+              </span>
             </div>
           </div>
 
