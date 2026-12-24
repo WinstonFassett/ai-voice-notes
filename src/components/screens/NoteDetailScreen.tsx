@@ -19,7 +19,6 @@ import { useAudioStore } from '../../stores/audioStore';
 import { resolveStorageUrl } from '../../utils/audioStorage';
 import { Note, useNotesStore } from '../../stores/notesStore';
 import { useTranscriptionStore } from '../../stores/transcriptionStore';
-import { BottomNavigation } from '../BottomNavigation';
 import { CrepeEditorWrapper } from '../CrepeEditor';
 import { RunAgentsDialog } from '../RunAgentsDialog';
 import { ModelLoadingProgress } from '../ModelLoadingProgress';
@@ -30,14 +29,11 @@ import { MarkdownPreview } from '../MarkdownPreview';
 interface NoteDetailScreenProps {
   note: Note;
   onBack: () => void;
-  activeTab: 'record' | 'library' | 'agents' | 'settings';
-  onTabChange: (tab: 'record' | 'library' | 'agents' | 'settings') => void;
 }
 
 export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   note,
   onBack,
-  onTabChange,
 }) => {
   // console.log('NoteDetailScreen', note);
   // Get everything from stores
@@ -870,14 +866,6 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
         </div>
         </div>
       </main>
-
-      {/* Bottom Navigation */}
-      {onTabChange && (
-        <BottomNavigation
-          activeTab="library"
-          onTabChange={onTabChange}
-        />
-      )}
 
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
