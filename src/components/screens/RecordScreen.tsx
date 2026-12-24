@@ -47,7 +47,7 @@ export const RecordScreen: React.FC = () => {
         {/* Header content */}
         <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold text-gradient">AI Voice Notes</h1>         
+          <h1 className="text-2xl font-bold">AI Voice Notes</h1>         
         </div>
         </div>
       </motion.header>
@@ -65,11 +65,8 @@ export const RecordScreen: React.FC = () => {
                 exit={{ opacity: 0, y: -20 }}
                 className="space-y-6"
               >
-                <div className="w-20 h-20 mx-auto rounded-full bg-gray-700/20 flex items-center justify-center mb-6">
-                  <span className="text-3xl">🎙️</span>
-                </div>
-                <h2 className="text-4xl font-bold text-white mb-4"> Record</h2>
-                <p className="text-xl text-gray-400 mb-8">
+                <h2 className="text-4xl font-bold text-foreground mb-4">Record</h2>
+                <p className="text-xl text-muted-foreground mb-8">
                   Tap the record button to start
                 </p>
                 
@@ -77,9 +74,8 @@ export const RecordScreen: React.FC = () => {
                 {showBigRecordButton && (
                   <motion.button
                     onClick={handleStartRecording}
-                    whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="w-24 h-24 rounded-full bg-red-500 hover:bg-red-400 flex items-center justify-center transition-all duration-300 shadow-xl mx-auto"
+                    className="w-24 h-24 rounded-full bg-red-500 hover:bg-red-400 flex items-center justify-center transition-colors duration-300 mx-auto"
                   >
                     <MicrophoneIcon className="w-10 h-10 text-white" />
                   </motion.button>
@@ -96,8 +92,8 @@ export const RecordScreen: React.FC = () => {
                 <div className="w-16 h-16 mx-auto rounded-full bg-red-600/20 flex items-center justify-center mb-4">
                   <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse" />
                 </div>
-                <h2 className="text-3xl font-bold text-white">Recording...</h2>
-                <p className="text-gray-400">
+                <h2 className="text-3xl font-bold text-foreground">Recording...</h2>
+                <p className="text-muted-foreground">
                   {formatTime(recordingTime)} - {isPaused ? 'Paused' : 'Recording'}
                 </p>
                 
@@ -106,9 +102,8 @@ export const RecordScreen: React.FC = () => {
                   {/* Pause/Resume Button */}
                   <motion.button
                     onClick={isPaused ? resumeRecordingFlow : pauseRecordingFlow}
-                    whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className={`w-14 h-14 rounded-full ${isPaused ? 'bg-green-500' : 'bg-yellow-500'} flex items-center justify-center shadow-lg`}
+                    className={`w-14 h-14 rounded-full ${isPaused ? 'bg-green-500' : 'bg-yellow-500'} flex items-center justify-center`}
                   >
                     {isPaused ? (
                       <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" viewBox="0 0 20 20" fill="currentColor">
@@ -124,9 +119,8 @@ export const RecordScreen: React.FC = () => {
                   {/* Stop Button */}
                   <motion.button
                     onClick={stopRecordingFlow}
-                    whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center shadow-lg"
+                    className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clipRule="evenodd" />
