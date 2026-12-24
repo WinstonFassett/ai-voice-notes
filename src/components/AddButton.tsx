@@ -39,7 +39,7 @@ export const AddButton: React.FC<AddButtonProps> = ({
         onUploadAudio();
         setIsOpen(false);
       },
-      color: 'text-green-400'
+      color: 'text-muted-foreground'
     },
     {
       icon: DocumentTextIcon,
@@ -48,7 +48,7 @@ export const AddButton: React.FC<AddButtonProps> = ({
         onUploadMarkdown();
         setIsOpen(false);
       },
-      color: 'text-blue-400'
+      color: 'text-muted-foreground'
     },
     {
       icon: PlusIcon,
@@ -57,7 +57,7 @@ export const AddButton: React.FC<AddButtonProps> = ({
         onCreateNote();
         setIsOpen(false);
       },
-      color: 'text-purple-400'
+      color: 'text-muted-foreground'
     }
   ];
 

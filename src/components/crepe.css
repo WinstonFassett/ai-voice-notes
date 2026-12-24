@@ -27,7 +27,7 @@
   --crepe-color-inline-code: hsl(var(--destructive));
   --crepe-color-error: hsl(var(--destructive));
   --crepe-color-hover: hsl(var(--muted));
-  --crepe-color-selected: hsl(var(--accent) / 0.4);
+  --crepe-color-selected: hsl(var(--foreground) / 0.25);
   --crepe-color-inline-area: hsl(var(--muted));
 }
 

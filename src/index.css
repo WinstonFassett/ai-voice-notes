@@ -11,19 +11,20 @@
     --card-foreground: 240 10% 4%; /* near black */
     --popover: 0 0% 100%; /* white */
     --popover-foreground: 240 10% 4%; /* near black */
-    --primary: 239 84% 67%; /* #6366f1 - indigo */
+    /* Neutral ink: primary is the foreground colour. The only chromatic colour in the app is the red record button. */
+    --primary: 240 10% 4%; /* near black, same as --foreground */
     --primary-foreground: 0 0% 100%; /* white */
     --secondary: 220 14% 96%; /* light gray */
     --secondary-foreground: 240 10% 4%; /* near black */
     --muted: 220 14% 96%; /* light gray */
     --muted-foreground: 240 3% 46%; /* medium gray */
-    --accent: 250 84% 67%; /* #8b5cf6 - purple */
-    --accent-foreground: 0 0% 100%; /* white */
+    --accent: 220 14% 94%; /* neutral hover surface (shadcn semantics) */
+    --accent-foreground: 240 10% 4%; /* near black */
     --destructive: 0 84% 60%; /* #ef4444 - red */
     --destructive-foreground: 0 0% 100%; /* white */
     --border: 220 13% 91%; /* light gray border */
     --input: 220 13% 91%; /* light gray input */
-    --ring: 239 84% 67%; /* #6366f1 - indigo */
+    --ring: 240 10% 4%; /* ink */
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -63,23 +64,23 @@
     --card-foreground: 213 31% 91%;
     --popover: 224 71% 4%;
     --popover-foreground: 213 31% 91%;
-    --primary: 263 70% 50%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 213 31% 91%; /* same as --foreground */
+    --primary-foreground: 224 71% 4%; /* same as --background */
     --secondary: 215 28% 17%;
     --secondary-foreground: 213 31% 91%;
     --muted: 215 28% 17%;
     --muted-foreground: 218 11% 65%;
-    --accent: 250 84% 67%; /* #8b5cf6 - purple accent */
-    --accent-foreground: 0 0% 100%; /* white */
+    --accent: 215 28% 17%; /* neutral hover surface (shadcn semantics) */
+    --accent-foreground: 213 31% 91%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 213 31% 91%;
     --border: 215 28% 17%;
     --input: 215 28% 17%;
-    --ring: 263 70% 50%;
+    --ring: 213 31% 91%; /* ink */
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
+    --chart-4: 43 74% 66%;
     --chart-5: 340 75% 55%;
     
     /* Custom semantic colors - dark mode */

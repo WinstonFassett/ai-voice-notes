@@ -801,7 +801,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
           </div>
           {/* Agent note indicator with icon instead of text */}
           {isAgentNote && (
-            <div className="flex items-center gap-2 text-sm text-indigo-400">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <SparklesIcon className="w-4 h-4" />
               <span>AI Generated Content</span>
             </div>
@@ -849,16 +849,16 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
           {/* Agent Processing Status */}
           {agentsProcessing && (
-            <div className="card bg-indigo-900/20 border-indigo-700/30">
+            <div className="card bg-muted border-border">
               <div className="flex items-center gap-3">
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full"
+                  className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full"
                 />
                 <div>
-                  <h3 className="font-medium text-indigo-300">AI Agents Processing</h3>
-                  <p className="text-sm text-indigo-400">{agentsStatus || 'Running agents...'}</p>
+                  <h3 className="font-medium text-foreground">AI Agents Processing</h3>
+                  <p className="text-sm text-muted-foreground">{agentsStatus || 'Running agents...'}</p>
                 </div>
               </div>
             </div>
