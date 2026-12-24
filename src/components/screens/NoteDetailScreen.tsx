@@ -775,20 +775,21 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             )}
           </div>
 
-          {/* Editor with floating copy button */}
-          <div className="border border-border rounded-lg p-4 relative">
-            {/* Floating copy button */}
-            <Button
-              onClick={handleCopyToClipboard}
-              variant="secondary"
-              className="absolute top-2 right-2 z-10 flex items-center gap-1 px-2 py-1 bg-gray-700/80 hover:bg-gray-600/80 
-                        text-white text-sm rounded-lg transition-colors shadow-md"
-              title="Copy content"
-            >
-              <DocumentDuplicateIcon className="w-4 h-4" />
-              Copy
-            </Button>
-            
+          {/* Editor, with its toolbar row above the text so nothing sits on top of it */}
+          <div className="border border-border rounded-lg">
+            <div className="flex justify-end px-2 py-1.5 border-b border-border">
+              <Button
+                onClick={handleCopyToClipboard}
+                variant="secondary"
+                size="sm"
+                className="gap-1"
+                title="Copy content"
+              >
+                <DocumentDuplicateIcon className="w-4 h-4" />
+                Copy
+              </Button>
+            </div>
+
             <CrepeEditorWrapper
               key={note.id}
               content={content}
