@@ -26,12 +26,13 @@ export function BottomNavigation() {
             <Link
               key={id}
               to={id}
+              aria-current={activeTab === id ? 'page' : undefined}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg",
-                "min-w-[60px] text-xs font-medium h-auto transition-colors",
+                "relative flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-lg",
+                "min-w-[60px] text-xs h-auto transition-colors",
                 activeTab === id
-                  ? "text-primary bg-primary/10"
-                  : "text-muted-foreground hover:text-foreground hover:bg-accent"
+                  ? "text-primary font-semibold after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
+                  : "font-medium text-muted-foreground hover:text-foreground hover:bg-accent"
               )}
             >
               <Icon className="h-5 w-5" />

@@ -12,12 +12,12 @@ import { useAudioStore } from '../../stores/audioStore';
 // Import redesigned UI components
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { Card, CardContent } from '../ui/card';
-import { Plus, Search, Play, Pause, Trash2, Bot, FileText } from 'lucide-react';
+import { Plus, Search, Play, Pause, Trash2 } from 'lucide-react';
 import { AppHeader } from '../Layout/AppHeader';
 import { AddButton } from '../AddButton';
 import { cn } from '../../lib/utils';
 import { MarkdownPreview } from '../MarkdownPreview';
+import { AiMarker } from '../AiMarker';
 
 interface LibraryScreenProps {
   onUploadAudio: () => void;
@@ -145,130 +145,131 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({ onUploadAudio, onU
       navigate({ to: `/note/${note.id}` });
     };
 
+    const visibleTags = (note.tags || []).filter(tag => tag !== 'ai-generated');
+
     return (
-      <div key={note.id} className={level === 0 ? 'mb-2' : 'mt-2'}>
-        <Card
+      <div key={note.id}>
+        <div
           className={cn(
-            'transition-all duration-200',
-            isAgentNote && 'border-l-4 border-l-primary',
-            isSearching && !isMatch ? 'opacity-80 bg-accent/30 hover:bg-accent/40 cursor-default' : 'cursor-pointer hover:bg-accent/50'
+            'border-b border-border py-3 transition-colors',
+            isSearching && !isMatch ? 'opacity-60 cursor-default py-2' : 'cursor-pointer hover:bg-muted/50'
           )}
           onClick={() => {
             if (!isSearching || isMatch) navigate({ to: '/note/$id', params: { id: note.id } });
           }}
-          style={{ marginLeft: `${level * 16}px` }}
         >
-          <CardContent className={cn('p-4', isSearching && !isMatch && 'py-2')}>
-            <div className="flex items-start gap-3">
-              {/* Left column for play button or icon */}
-              <div className="flex-shrink-0">
-                {hasAudio && (!isSearching || isMatch) ? (
-                  <Button
-                    variant="secondary"
-                    size="icon"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (note.audioUrl) {
-                        if (currentPlayingAudioUrl === note.audioUrl && globalIsPlaying) {
-                          togglePlayPause();
-                        } else {
-                          playAudio(note.audioUrl);
-                        }
-                      }
-                    }}
-                    className="h-12 w-12 rounded-full"
-                  >
-                    {currentPlayingAudioUrl === note.audioUrl && globalIsPlaying ? (
-                      <Pause className="h-5 w-5" />
-                    ) : (
-                      <Play className="h-5 w-5" />
-                    )}
-                  </Button>
-                ) : (
-                  <div className="h-12 w-12 rounded-full bg-accent flex items-center justify-center">
-                    {isAgentNote ? (
-                      <Bot className="h-5 w-5 text-muted-foreground" />
-                    ) : (
-                      <FileText className="h-5 w-5 text-muted-foreground" />
-                    )}
-                  </div>
-                )}
+          <div className="flex items-start gap-3">
+            {/* Main content */}
+            <div className="flex-1 min-w-0">
+              {/* Title row with delete button */}
+              <div className="flex items-start justify-between mb-1 relative">
+                <h3 className="font-medium pr-8 line-clamp-2">
+                  {note.title || 'Untitled Note'}
+                  {isSearching && !isMatch && (
+                    <span className="ml-2 text-xs text-muted-foreground">(contains matches)</span>
+                  )}
+                </h3>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setNoteToDelete(note);
+                    setShowDeleteConfirm(true);
+                  }}
+                  aria-label="Delete note"
+                  className="h-6 w-6 p-0 absolute top-0 right-0 text-muted-foreground hover:text-destructive"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
               </div>
 
-              {/* Main content */}
-              <div className="flex-1 min-w-0">
-                {/* Title row with delete button */}
-                <div className="flex items-start justify-between mb-1 relative">
-                  <h3 className="font-medium pr-8 line-clamp-2">
-                    {note.title || 'Untitled Note'}
-                    {isSearching && !isMatch && (
-                      <span className="ml-2 text-xs text-muted-foreground">(contains matches)</span>
-                    )}
-                  </h3>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setNoteToDelete(note);
-                      setShowDeleteConfirm(true);
-                    }}
-                    className="h-6 w-6 p-0 absolute top-0 right-0 text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
+              {/* Content preview */}
+              {(!isSearching || isMatch) && note.content && (
+                <MarkdownPreview content={(note.content)} className="text-sm text-muted-foreground mb-2 line-clamp-2" />
+              )}
 
-                {/* Content preview */}
-                {(!isSearching || isMatch) && note.content && (
-                  <MarkdownPreview content={(note.content)} className="text-sm text-muted-foreground mb-2 line-clamp-2" />
-                )}
-
-                {/* Info row - date, duration, child count */}
-                {(!isSearching || isMatch) && (
-                  <div className="flex items-center text-xs text-muted-foreground mb-2">
-                    <span>{formattedDate}</span>
-                    {formattedDuration && (
-                      <>
-                        <span className="mx-1">•</span>
-                        <span>{formattedDuration}</span>
-                      </>
-                    )}
-                    {visibleChildren.length > 0 && (
-                      <>
-                        <span className="mx-1">•</span>
-                        <span>{visibleChildren.length} child note{visibleChildren.length !== 1 ? 's' : ''}</span>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {/* Tags row - always at the bottom */}
-                {(!isSearching || isMatch) && note.tags && note.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {note.tags.map(tag => (
-                      <span
-                        key={tag}
+              {/* Info row: AI marker (what the left bar used to mean), date, duration, child count */}
+              {(!isSearching || isMatch) && (
+                <div className="flex items-center text-xs text-muted-foreground mb-2">
+                  {isAgentNote && (
+                    <>
+                      <AiMarker />
+                      <span className="mx-1">•</span>
+                    </>
+                  )}
+                  {hasAudio && (
+                    <>
+                      <Button
+                        variant="ghost"
                         onClick={(e) => {
                           e.stopPropagation();
-                          navigate({ search: { q: tag } });
+                          if (note.audioUrl) {
+                            if (currentPlayingAudioUrl === note.audioUrl && globalIsPlaying) {
+                              togglePlayPause();
+                            } else {
+                              playAudio(note.audioUrl);
+                            }
+                          }
                         }}
-                        className="inline-flex items-center px-2 py-0.5 rounded-full text-xs 
-                                 bg-primary/20 text-primary border border-primary/30 
-                                 cursor-pointer hover:bg-primary/30"
+                        aria-label={currentPlayingAudioUrl === note.audioUrl && globalIsPlaying ? 'Pause' : 'Play'}
+                        className="h-8 -my-2 -ml-2 pl-2 pr-0 gap-1 hover:bg-transparent text-xs font-normal text-muted-foreground hover:text-foreground"
                       >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+                        {currentPlayingAudioUrl === note.audioUrl && globalIsPlaying ? (
+                          <Pause className="h-3.5 w-3.5" />
+                        ) : (
+                          <Play className="h-3.5 w-3.5" />
+                        )}
+                        {formattedDuration}
+                      </Button>
+                      <span className="mx-1">•</span>
+                    </>
+                  )}
+                  <span>{formattedDate}</span>
+                  {!hasAudio && formattedDuration && (
+                    <>
+                      <span className="mx-1">•</span>
+                      <span>{formattedDuration}</span>
+                    </>
+                  )}
+                  {visibleChildren.length > 0 && (
+                    <>
+                      <span className="mx-1">•</span>
+                      <span>{visibleChildren.length} child note{visibleChildren.length !== 1 ? 's' : ''}</span>
+                    </>
+                  )}
+                </div>
+              )}
 
-        {/* Render child notes - only matching children while searching */}
-        {visibleChildren.length > 0 && visibleChildren.map(childNote => renderNoteWithChildren(childNote, level + 1))}
+              {/* Tags row. ai-generated is hidden: the AI marker above already says it */}
+              {(!isSearching || isMatch) && visibleTags.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {visibleTags.map(tag => (
+                    <span
+                      key={tag}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate({ search: { q: tag } });
+                      }}
+                      className="inline-flex items-center px-1.5 py-0 rounded-sm text-xs
+                               border border-border text-muted-foreground
+                               cursor-pointer hover:text-foreground hover:bg-muted"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Child notes hang off a 1px neutral thread, not a bar on each card */}
+        {visibleChildren.length > 0 && (
+          <div className="ml-3 pl-3 border-l border-border">
+            {visibleChildren.map(childNote => renderNoteWithChildren(childNote, level + 1))}
+          </div>
+        )}
       </div>
     );
   };
@@ -310,11 +311,11 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({ onUploadAudio, onU
           <div className="space-y-6">
             {Object.keys(groupedNotes).length > 0 ? (
               Object.entries(groupedNotes).map(([groupName, groupNotes]) => (
-                <div key={groupName} className="space-y-3">
+                <div key={groupName}>
                   <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
                     {groupName}
                   </h2>
-                  <div className="space-y-3">
+                  <div className="border-t border-border">
                     {groupNotes.map(note => renderNoteWithChildren(note))}
                   </div>
                 </div>

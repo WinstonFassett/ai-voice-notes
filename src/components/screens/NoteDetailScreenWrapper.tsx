@@ -33,18 +33,11 @@ export function NoteDetailScreenWrapper() {
     navigate({ to: '/library' });
   };
   
-  // Handle tab change (not actually used in the redesign)
-  const handleTabChange = () => {
-    // No-op in the redesign
-  };
-  
   return (
     <NoteDetailScreen 
       key={note.id}
       note={note}
       onBack={handleBack}
-      activeTab="library"
-      onTabChange={handleTabChange}
     />
   );
 }

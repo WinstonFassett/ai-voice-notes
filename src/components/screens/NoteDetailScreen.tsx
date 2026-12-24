@@ -19,27 +19,22 @@ import { useAudioStore } from '../../stores/audioStore';
 import { resolveStorageUrl } from '../../utils/audioStorage';
 import { Note, useNotesStore } from '../../stores/notesStore';
 import { useTranscriptionStore } from '../../stores/transcriptionStore';
-import { BottomNavigation } from '../BottomNavigation';
 import { CrepeEditorWrapper } from '../CrepeEditor';
 import { RunAgentsDialog } from '../RunAgentsDialog';
 import { ModelLoadingProgress } from '../ModelLoadingProgress';
 import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
-import { cn } from '../../lib/utils';
 import { toast } from '../../hooks/use-toast';
 import { MarkdownPreview } from '../MarkdownPreview';
+import { AiMarker } from '../AiMarker';
 
 interface NoteDetailScreenProps {
   note: Note;
   onBack: () => void;
-  activeTab: 'record' | 'library' | 'agents' | 'settings';
-  onTabChange: (tab: 'record' | 'library' | 'agents' | 'settings') => void;
 }
 
 export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
   note,
   onBack,
-  onTabChange,
 }) => {
   // console.log('NoteDetailScreen', note);
   // Get everything from stores
@@ -121,24 +116,31 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
       `${Math.floor(note.duration / 60)}:${(note.duration % 60).toString().padStart(2, '0')}` : 
       null;
     
+    const visibleTags = (note.tags || []).filter(tag => tag !== 'ai-generated');
+
     return (
-      <div key={note.id} className={level === 0 ? 'mb-2' : 'mt-2'}>
-        <Card 
-          className={cn(
-            "cursor-pointer hover:bg-accent/50 transition-all duration-200",
-            isAgentNote && "border-l-4 border-l-primary"
-          )}
+      <div key={note.id}>
+        <div
+          className="cursor-pointer hover:bg-muted/50 transition-colors border-b border-border py-3"
           onClick={() => navigate({ to: '/note/$id', params: { id: note.id } })}
-          style={{ marginLeft: `${level * 16}px` }}
         >
-          <CardContent className="p-4">
-            <div className="flex items-start gap-3">
-              {/* Left column for play button or icon */}
-              <div className="flex-shrink-0">
-                {hasAudio ? (
+          <div className="min-w-0">
+            <h4 className="font-medium pr-8 line-clamp-2">{note.title || 'Untitled Note'}</h4>
+
+            <MarkdownPreview content={note.content} className='text-sm text-muted-foreground mb-2 line-clamp-2 prose-compact'/>
+
+            {/* Info row: AI marker (what the left bar used to mean), date, duration, child count */}
+            <div className="flex items-center text-xs text-muted-foreground mb-2">
+              {isAgentNote && (
+                <>
+                  <AiMarker />
+                  <span className="mx-1">•</span>
+                </>
+              )}
+              {hasAudio && (
+                <>
                   <Button
-                    variant="secondary"
-                    size="icon"
+                    variant="ghost"
                     onClick={(e) => {
                       e.stopPropagation();
                       if (note.audioUrl) {
@@ -149,74 +151,62 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
                         }
                       }
                     }}
-                    className="h-12 w-12 rounded-full"
+                    aria-label={isCurrentlyPlaying ? 'Pause' : 'Play'}
+                    className="h-8 -my-2 -ml-2 pl-2 pr-0 gap-1 hover:bg-transparent text-xs font-normal text-muted-foreground hover:text-foreground"
                   >
                     {isCurrentlyPlaying ? (
-                      <PauseIcon className="h-5 w-5" />
+                      <PauseIcon className="h-3.5 w-3.5" />
                     ) : (
-                      <PlayIcon className="h-5 w-5" />
+                      <PlayIcon className="h-3.5 w-3.5" />
                     )}
+                    {formattedDuration}
                   </Button>
-                ) : (
-                  <div className="h-12 w-12 rounded-full bg-accent flex items-center justify-center">
-                    {isAgentNote ? (
-                      <SparklesIcon className="h-5 w-5 text-muted-foreground" />
-                    ) : (
-                      <DocumentDuplicateIcon className="h-5 w-5 text-muted-foreground" />
-                    )}
-                  </div>
-                )}
-              </div>
-              
-              {/* Main content */}
-              <div className="flex-1 min-w-0">
-                <h4 className="font-medium pr-8 line-clamp-2">{note.title || 'Untitled Note'}</h4>
-                
-                <MarkdownPreview content={note.content} className='text-sm text-muted-foreground mb-2 line-clamp-2 prose-compact'/>
-                
-                {/* Info row */}
-                <div className="flex items-center text-xs text-muted-foreground mb-2">
-                  <span>{formattedDate}</span>
-                  {formattedDuration && (
-                    <>
-                      <span className="mx-1">•</span>
-                      <span>{formattedDuration}</span>
-                    </>
-                  )}
-                  {childNotes.length > 0 && (
-                    <>
-                      <span className="mx-1">•</span>
-                      <span>{childNotes.length} child note{childNotes.length !== 1 ? 's' : ''}</span>
-                    </>
-                  )}
-                </div>
-                
-                {/* Tags */}
-                {note.tags && note.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {note.tags.map(tag => (
-                      <span
-                        key={tag}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate({ to: '/library', search: { q: tag } });
-                        }}
-                        className="inline-flex items-center px-2 py-0.5 rounded-full text-xs 
-                                bg-primary/20 text-primary border border-primary/30 
-                                cursor-pointer hover:bg-primary/30"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
+                  <span className="mx-1">•</span>
+                </>
+              )}
+              <span>{formattedDate}</span>
+              {!hasAudio && formattedDuration && (
+                <>
+                  <span className="mx-1">•</span>
+                  <span>{formattedDuration}</span>
+                </>
+              )}
+              {childNotes.length > 0 && (
+                <>
+                  <span className="mx-1">•</span>
+                  <span>{childNotes.length} child note{childNotes.length !== 1 ? 's' : ''}</span>
+                </>
+              )}
             </div>
-          </CardContent>
-        </Card>
-        
-        {/* Render child notes */}
-        {childNotes.length > 0 && childNotes.map(childNote => renderNoteWithChildren(childNote, level + 1))}
+
+            {/* Tags. ai-generated is hidden: the AI marker above already says it */}
+            {visibleTags.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {visibleTags.map(tag => (
+                  <span
+                    key={tag}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate({ to: '/library', search: { q: tag } });
+                    }}
+                    className="inline-flex items-center px-1.5 py-0 rounded-sm text-xs
+                              border border-border text-muted-foreground
+                              cursor-pointer hover:text-foreground hover:bg-muted"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Child notes hang off a 1px neutral thread, not a bar on each card */}
+        {childNotes.length > 0 && (
+          <div className="ml-3 pl-3 border-l border-border">
+            {childNotes.map(childNote => renderNoteWithChildren(childNote, level + 1))}
+          </div>
+        )}
       </div>
     );
   };
@@ -632,15 +622,17 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
               disabled={false}
             />
             
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
-              <div className="flex items-center gap-4">
-                <span>Words: {getWordCount(content)}</span>
-                <span>Characters: {getCharacterCount(content)}</span>
-                {effectiveDuration > 0 && <span>Duration: {formatDuration(effectiveDuration)}</span>}
-              </div>
-              <div>
+            {/* One wrapping row: stats stay whole, "Last edited" takes its own line
+                below sm and sits at the right on wider screens. */}
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <span className="whitespace-nowrap">Words: {getWordCount(content)}</span>
+              <span className="whitespace-nowrap">Characters: {getCharacterCount(content)}</span>
+              {effectiveDuration > 0 && (
+                <span className="whitespace-nowrap">Duration: {formatDuration(effectiveDuration)}</span>
+              )}
+              <span className="basis-full text-balance sm:basis-auto sm:ml-auto">
                 Last edited: {formatDate(note.lastEdited)}
-              </div>
+              </span>
             </div>
           </div>
 
@@ -785,20 +777,21 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             )}
           </div>
 
-          {/* Editor with floating copy button */}
-          <div className="border border-border rounded-lg p-4 relative">
-            {/* Floating copy button */}
-            <Button
-              onClick={handleCopyToClipboard}
-              variant="secondary"
-              className="absolute top-2 right-2 z-10 flex items-center gap-1 px-2 py-1 bg-gray-700/80 hover:bg-gray-600/80 
-                        text-white text-sm rounded-lg transition-colors shadow-md"
-              title="Copy content"
-            >
-              <DocumentDuplicateIcon className="w-4 h-4" />
-              Copy
-            </Button>
-            
+          {/* Editor, with its toolbar row above the text so nothing sits on top of it */}
+          <div className="border border-border rounded-lg">
+            <div className="flex justify-end px-2 py-1.5 border-b border-border">
+              <Button
+                onClick={handleCopyToClipboard}
+                variant="secondary"
+                size="sm"
+                className="gap-1"
+                title="Copy content"
+              >
+                <DocumentDuplicateIcon className="w-4 h-4" />
+                Copy
+              </Button>
+            </div>
+
             <CrepeEditorWrapper
               key={note.id}
               content={content}
@@ -808,7 +801,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
           </div>
           {/* Agent note indicator with icon instead of text */}
           {isAgentNote && (
-            <div className="flex items-center gap-2 text-sm text-indigo-400">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <SparklesIcon className="w-4 h-4" />
               <span>AI Generated Content</span>
             </div>
@@ -840,7 +833,7 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
             </div>
             
             {childNotes.length > 0 && (
-              <div className="space-y-2">
+              <div className="border-t border-border">
                 {/* Use the same recursive rendering pattern as LibraryScreen */}
                 {childNotes
                   .filter(note => !note.sourceNoteIds || note.sourceNoteIds.length === 0 || !note.sourceNoteIds.some(id => childNotes.some(n => n.id === id)))
@@ -856,16 +849,16 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
 
           {/* Agent Processing Status */}
           {agentsProcessing && (
-            <div className="card bg-indigo-900/20 border-indigo-700/30">
+            <div className="card bg-muted border-border">
               <div className="flex items-center gap-3">
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                  className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full"
+                  className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full"
                 />
                 <div>
-                  <h3 className="font-medium text-indigo-300">AI Agents Processing</h3>
-                  <p className="text-sm text-indigo-400">{agentsStatus || 'Running agents...'}</p>
+                  <h3 className="font-medium text-foreground">AI Agents Processing</h3>
+                  <p className="text-sm text-muted-foreground">{agentsStatus || 'Running agents...'}</p>
                 </div>
               </div>
             </div>
@@ -874,14 +867,6 @@ export const NoteDetailScreen: React.FC<NoteDetailScreenProps> = ({
         </div>
         </div>
       </main>
-
-      {/* Bottom Navigation */}
-      {onTabChange && (
-        <BottomNavigation
-          activeTab="library"
-          onTabChange={onTabChange}
-        />
-      )}
 
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
